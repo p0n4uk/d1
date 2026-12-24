@@ -1,5 +1,9 @@
-БАНКОВСКИЕ ВЫПИСКИ — НАСТОЛЬНОЕ ПРИЛОЖЕНИЕ
+﻿БАНКОВСКИЕ ВЫПИСКИ — НАСТОЛЬНОЕ ПРИЛОЖЕНИЕ
 
+Если у вас исходники с GitHub (BankStat.exe отсутствует), следуйте README.md:
+установите Python 3.12 x64 и WebView2 Runtime, запустите Install-BankStat.cmd.
+
+Если у вас ГОТОВАЯ переносимая сборка (BankStat.exe присутствует):
 1. Распакуйте всю папку BankStat. Не переносите BankStat.exe отдельно от _internal.
 2. Обычная работа: BankStat.exe или «Запустить приложение.cmd».
 3. Для защиты: «Демонстрация.cmd». Можно также запустить BankStat.exe --demo.
@@ -57,7 +61,9 @@ BankStat.exe --self-test --report self-test.json
 Процесс самостоятельно завершается, ok=true означает успех API-проверки.
 Self-test не заменяет проверку нативных диалогов загрузки и скачивания.
 
-Сборка из исходников (PowerShell, корень проекта):
+Обычный запуск из исходников: установите Python 3.12 x64 и WebView2 Runtime, запустите Install-BankStat.cmd, затем «Запустить приложение.cmd» (или «Демонстрация.cmd»). Подробности и ссылки в README.md. uv не требуется.
+
+Сборка EXE из исходников (PowerShell, корень проекта, необязательно):
 .venv\Scripts\python.exe scripts\build_desktop.py
 При отсутствии зависимостей:
-uv pip install --python .venv\Scripts\python.exe --cache-dir .uv-cache -e ".[desktop,build,test]"
+.venv\Scripts\python.exe -m pip install -e ".[desktop,build,test]"
