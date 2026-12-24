@@ -1,0 +1,49 @@
+/* Внешний файл читается независимо от того, доступны ли обязательные реквизиты 1С. */
+#export-1c-check {
+  --signal: #50665d;
+  border-left: 4px solid var(--signal);
+  border-radius: 0 6px 6px 0;
+  background: #f4f7f5;
+  margin: -.25rem 0 1.1rem;
+  padding: .6rem .9rem;
+  font-size: .92rem;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 5rem;
+}
+#export-1c-check[data-state=blocked] {--signal: #962e2e; background: #fff3f1}
+#export-1c-check:is([data-state=review],[data-state=unavailable]) {--signal: #845110; background: #fff7e7}
+#export-1c-check[data-state=ready] {--signal: var(--green); background: #edf7f0}
+#export-1c-check:focus-visible {outline-color: var(--signal)}
+.export-heading, .export-alternatives, .export-examples, .export-examples span, .export-action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .3rem .85rem;
+}
+.export-heading {justify-content: space-between}
+#export-1c-title {color: var(--signal); font-size: 1rem}
+#export-1c-check p {margin: .2rem 0}
+#export-1c-check details {border: none; padding: 0; margin: .4rem 0}
+#export-1c-check summary {color: var(--green); font-weight: 600}
+#export-1c-check button, #export-1c-reason {padding: .2rem .4rem; font-size: .9rem}
+#export-1c-check button:hover {background: #fff9}
+.export-affected {color: var(--signal); font-variant-numeric: tabular-nums; font-size: .9rem}
+.export-problems {list-style: none; padding: 0; margin: .3rem 0}
+.export-problems li + li {border-top: 1px solid #eed9d7; margin-top: .5rem; padding-top: .45rem}
+.export-problems .export-affected {margin-left: .4rem; display: inline-block}
+.export-alternatives {margin-top: .55rem; padding-top: .45rem; border-top: 1px solid #eed9d7}
+.export-alternatives a {font-weight: 600}
+.export-examples span {gap: .25rem}
+.export-examples .text-btn {text-decoration: underline; text-underline-offset: .15rem}
+.export-examples-wrap > div {margin-top: .4rem; font-weight: 600}
+#export-1c-check .export-warning {background: #fff5da; color: #704613; padding: .45rem .6rem; border-radius: 4px}
+.export-action {gap: .2rem}
+#export-1c-reason {text-decoration: underline; text-underline-offset: .15rem; color: #78400d}
+#export-1c-reason:disabled {text-decoration: none; color: var(--muted); opacity: 1}
+#export-1c:disabled {opacity: 1; background: #f4f6f5; color: #56685f; border-color: #dce4df}
+.transactions tr:has(.edit-index:focus) {background: #fff2ca}
+.diagnostics:has(.issue.error) {background: #fff1ef}
+.diagnostics:not(:has(.issue.error,.issue.warning)) {background: #eef6fa}
+.diagnostics .issue small {color: var(--muted)}
+.badge.review {background: #fff1cd; color: #734708}
+#correction-help {margin: .15rem 0}

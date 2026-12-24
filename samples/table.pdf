@@ -1,0 +1,52 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 661 >>
+stream
+50 752 m 550 752 l S
+BT /F1 10 Tf 53 760 Td (Date) Tj ET
+BT /F1 10 Tf 163 760 Td (Amount) Tj ET
+BT /F1 10 Tf 273 760 Td (Purpose) Tj ET
+BT /F1 10 Tf 373 760 Td (Account) Tj ET
+50 727 m 550 727 l S
+BT /F1 10 Tf 53 735 Td (2026-04-05) Tj ET
+BT /F1 10 Tf 163 735 Td (9.75) Tj ET
+BT /F1 10 Tf 273 735 Td (Sample E) Tj ET
+BT /F1 10 Tf 373 735 Td (0001) Tj ET
+50 702 m 550 702 l S
+BT /F1 10 Tf 53 710 Td (2026-04-06) Tj ET
+BT /F1 10 Tf 163 710 Td (-1.25) Tj ET
+BT /F1 10 Tf 273 710 Td (Sample F) Tj ET
+BT /F1 10 Tf 373 710 Td (0001) Tj ET
+50 702 m 50 777 l S
+160 702 m 160 777 l S
+270 702 m 270 777 l S
+370 702 m 370 777 l S
+550 702 m 550 777 l S
+50 777 m 550 777 l S
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000897 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1023
+%%EOF

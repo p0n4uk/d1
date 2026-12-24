@@ -1,0 +1,134 @@
+/* Сверка слева, требования к файлу обмена справа. Состояния независимы. */
+#reconciliation {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: -.25rem 0 1.1rem;
+  overflow-wrap: anywhere;
+  font-size: .92rem;
+}
+#reconciliation-totals,
+#reconciliation #export-1c-check {
+  min-width: 0;
+  padding: .8rem 1rem;
+  margin: 0;
+}
+#reconciliation #export-1c-check {
+  border-radius: 0 7px 7px 0;
+  border-inline-start-width: 3px;
+  max-height: 19.5rem;
+  overflow: auto;
+}
+#reconciliation .export-heading,
+.reconcile-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .3rem .6rem;
+}
+.reconcile-heading h3 {margin: 0; font-size: 1.04rem}
+.reconcile-status {
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: .08rem .45rem;
+  background: #f1f4f2;
+  border-radius: 4px;
+}
+.reconcile-count {margin-inline-start: auto; font-size: .86rem; color: var(--muted)}
+#reconciliation-totals[data-status="ok"] .reconcile-status {color: var(--green); background: #e8f5ed}
+#reconciliation-totals[data-status="partial"] .reconcile-status {color: #815006; background: #fff3da}
+#reconciliation-totals[data-status="mismatch"] .reconcile-status {color: #972e2a; background: #ffecea}
+#reconciliation #export-1c-check :is([data-export-go="export-1c"],[data-export-go="accept"]) {
+  border: 1px solid currentColor;
+  background: #fff;
+  padding: .25rem .65rem;
+}
+#reconciliation #export-1c-check :is([data-export-go="export-1c"],[data-export-go="accept"]):hover {
+  background: var(--green);
+  color: #fff;
+  text-decoration: none;
+}
+.reconcile-grid {
+  max-width: 100%;
+  overflow: auto;
+  margin-top: .55rem;
+  font-variant-numeric: tabular-nums;
+}
+.reconcile-grid:focus-visible {outline-offset: 0}
+#reconciliation :is(td, th) {padding: .28rem .48rem; text-align: right; white-space: nowrap}
+#reconciliation tr th:first-child {text-align: left}
+#reconciliation thead th {color: var(--muted); font-size: .85rem; font-weight: 600}
+#reconciliation tbody th {font-weight: 500; background: none}
+#reconciliation tbody tr:last-child > * {border-bottom: 0}
+#reconciliation tr[data-status="ok"] [data-value="diff"] {color: var(--green); font-weight: 600}
+#reconciliation tr[data-status="mismatch"] {background: #fff1ef}
+#reconciliation tr[data-status="mismatch"] [data-value="diff"] {color: #962e2e; font-weight: 700}
+#reconciliation tr[data-status="unavailable"] [data-value="diff"] {color: var(--muted)}
+#reconciliation .reconcile-link {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  font: inherit;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: .2rem;
+  text-decoration-color: #7a9e90;
+}
+#reconciliation .reconcile-link:hover {background: #e0f1e8; text-decoration-color: currentColor}
+.reconcile-equation {font-variant-numeric: tabular-nums}
+.reconcile-equation strong {color: var(--ink)}
+.reconcile-note, .reconcile-format {margin-top: .5rem; color: var(--muted); font-size: .86rem}
+.reconcile-format:empty {display: none}
+.reconcile-format strong {font-weight: 600; color: var(--ink)}
+#reconciliation #export-1c-check[data-state="ready"] .reconcile-format {border-top: 1px solid #c9ded1; padding-top: .6rem}
+#reconciliation-totals details {margin-top: .5rem; border: 0; padding: 0}
+#reconciliation-totals summary {color: var(--green); font-weight: 600}
+#reconciliation-totals #reconciliation-notices {
+  padding: .4rem .6rem;
+  color: #724816;
+  border-radius: 5px;
+  background: #fff5df;
+}
+#reconciliation #reconciliation-notices summary {color: inherit; overflow: hidden; white-space: nowrap; text-overflow: ellipsis}
+#reconciliation-notices summary span {font-weight: 400}
+#reconciliation-notices[open] summary span {display: none}
+#reconciliation-notices ul {list-style: none; margin: .4rem 0 0; padding: 0 .4rem 0 0; max-height: 15rem; overflow: auto}
+#reconciliation-notices li + li {border-top: 1px solid #ead8af; margin-top: .5rem; padding-top: .5rem}
+#reconciliation-notices p {margin: .12rem 0}
+.reconcile-links {display: flex; flex-wrap: wrap; gap: .1rem .7rem; margin: .2rem 0}
+#source-panel:has(#reconciliation-return) .source-heading {flex-wrap: wrap}
+#reconciliation-return {margin-inline-start: auto}
+@media (max-width: 1050px) {
+  #reconciliation {grid-template-columns: minmax(0, 1fr)}
+  #reconciliation #export-1c-check {border-radius: 0 0 7px 7px}
+}
+@media (max-width: 600px) {
+  #reconciliation-totals, #reconciliation #export-1c-check {padding: .65rem}
+  .reconcile-count {margin: 0}
+  #reconciliation :is(th,td) {padding: .28rem .32rem}
+}
+
+/* При переходе к результату оставляем место для панели уведомления только
+   тогда, когда она действительно есть. Итоги поиска остаются у списка строк. */
+#notice:empty ~ #tab-workspace #result-section {scroll-margin-top: .5rem}
+@media (min-width: 1051px) {
+  #result-section #operation-stats .totals {padding: .55rem 1rem}
+  #result-section #operation-stats .totals > div {
+    display: flex;
+    align-items: baseline;
+    gap: .25rem .7rem;
+    flex-wrap: wrap;
+  }
+  #result-section #operation-stats .totals strong {font-size: 1.04rem}
+  #result-section #filter-note {margin: .5rem 0}
+  #result-section #result {margin-top: .35rem}
+  #result-section .diagnostics:not([open]) {padding: .4rem .65rem}
+}
+@media (max-width: 520px) {
+  #reconciliation-totals {padding: .5rem}
+  #reconciliation :is(th,td) {font-size: .8rem; padding: .35rem .18rem; vertical-align: middle}
+  #reconciliation th {white-space: normal; overflow-wrap: normal}
+}

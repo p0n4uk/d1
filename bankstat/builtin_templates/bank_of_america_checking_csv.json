@@ -1,0 +1,30 @@
+{
+  "key": "bank_of_america_checking_csv",
+  "name": "Bank of America — операции по счёту (CSV)",
+  "description": "Даты ММ/ДД/ГГГГ, суммы со знаком, остаток после операции. Для долларовых счетов.",
+  "format": "csv",
+  "matcher": {
+    "headers": [
+      "Date",
+      "Description",
+      "Amount",
+      "Running Bal."
+    ]
+  },
+  "config": {
+    "delimiter": ",",
+    "date_format": "%m/%d/%Y",
+    "amount_format": {
+      "decimal_separator": ".",
+      "thousands_separator": ","
+    },
+    "column_map": {
+      "posting_date": "Date",
+      "amount": "Amount",
+      "purpose": "Description",
+      "balance_after": "Running Bal."
+    },
+    "unsigned_direction": "inflow",
+    "statement_currency": "USD"
+  }
+}

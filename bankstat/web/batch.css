@@ -1,0 +1,51 @@
+/* Очередь остаётся внутри карточки загрузки и не раздвигает соседнюю форму. */
+#batch-import { min-width: 0; overflow-wrap: anywhere; }
+#batch-import summary { color: var(--green); }
+#batch-count { color: var(--muted); font-weight: 400; font-size: .9rem; }
+#batch-import .inline-actions { gap: .45rem; }
+#batch-status { font-weight: 600; font-size: .93rem; margin: .7rem 0 .4rem; }
+#batch-status:empty { margin: 0; }
+#batch-status.error { color: #962e2e; }
+#batch-progress { display: block; width: 100%; height: .55rem; margin: .4rem 0 .7rem; accent-color: var(--green); }
+#batch-import input[type=checkbox] { accent-color: var(--green); margin: .18rem .55rem 0 0; }
+#batch-all-label { display: flex; padding: .4rem .65rem; cursor: pointer; }
+#batch-results {
+  list-style: none;
+  padding: 0;
+  margin: .3rem 0 .7rem;
+  max-height: 18rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+#batch-results li { display: flex; align-items: center; gap: .5rem; padding: .45rem .65rem; }
+#batch-results li + li { border-top: 1px solid var(--line); }
+#batch-results .batch-file { flex: 1; min-width: 0; }
+#batch-results label { display: flex; align-items: flex-start; font-weight: 500; }
+#batch-results [data-batch-progress] { display: block; width: 100%; height: .55rem; margin-top: .15rem; accent-color: var(--green); }
+#batch-results :is([data-batch-state=partial], [data-batch-state=ocr_required]) progress { accent-color: #995810; }
+#batch-results [data-batch-state=error] progress { accent-color: #982f2f; }
+#batch-active-hint bdi { font-weight: 600; color: var(--ink); }
+#batch-results [data-batch-cancel] { color: #962e2e; }
+#batch-results label:has(input:enabled) { cursor: pointer; }
+#batch-results .batch-outcome { color: var(--muted); font-size: .85rem; max-width: 45%; }
+#batch-results [data-batch-state=processing] { background: #edf6f1; }
+#batch-results [data-batch-state=ok] .batch-outcome { color: var(--green); }
+#batch-results :is([data-batch-state=partial], [data-batch-state=ocr_required]) .batch-outcome { color: #8a5019; }
+#batch-results [data-batch-state=error] .batch-outcome { color: #962e2e; }
+#batch-results button { padding: .25rem .4rem; font-size: .85rem; }
+#batch-summary {display:flex; flex-wrap:wrap; gap:.3rem; margin:.6rem 0}
+#batch-summary button {font-size:.87rem; font-weight:500; padding:.32rem .56rem; font-variant-numeric:tabular-nums}
+#batch-summary button[aria-pressed=true] {border-color:var(--green); color:#fff; background:var(--green)}
+#batch-summary button:not([aria-pressed=true]):disabled {border-color:transparent; color:var(--muted); opacity:.8}
+#batch-results [data-batch-group=attention] .batch-outcome {color:#82430d}
+#batch-results [data-batch-group=attention] progress {accent-color:#995810}
+#batch-results [data-batch-group=ready] .batch-outcome {color:var(--green)}
+#batch-results [data-batch-group=ready] progress {accent-color:var(--green)}
+#batch-results [data-batch-group=error] .batch-outcome {color:#962e2e}
+#batch-results li:focus-within {background:#f2f7f4}
+@media (max-width: 600px) {
+  #batch-results li { flex-wrap: wrap; gap: .15rem .5rem; }
+  #batch-results .batch-file { flex-basis: 100%; }
+  #batch-results .batch-outcome { max-width: 100%; flex: 1; }
+}

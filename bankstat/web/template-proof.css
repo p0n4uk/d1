@@ -1,0 +1,42 @@
+/* Учебный сценарий не меняет стили основного конструктора. */
+#proof-panel {padding:.9rem 1.15rem;margin:0 0 1.1rem}
+#proof-panel>summary {font-size:1rem;color:var(--green)}
+#template-proof .proof-chip {display:inline-block;margin-left:.85rem;font-size:.86rem;font-weight:400;color:var(--muted)}
+#template-proof .proof-body {display:grid;grid-template-columns:minmax(305px,.78fr) minmax(0,1.35fr);gap:1.6rem;align-items:start;
+  margin-top:.85rem;padding-top:1rem;border-top:1px solid var(--line)}
+#template-proof .proof-steps h3 {margin:.3rem 0 .45rem;font-size:1.22rem;letter-spacing:-.02em}
+#template-proof ol {list-style:none;padding:0;margin:.65rem 0}
+#template-proof li {display:grid;align-items:center;grid-template-columns:1.6rem minmax(0,1fr);gap:.24rem .65rem;
+  padding:.55rem 0;border-bottom:1px solid var(--line)}
+#template-proof .proof-num {display:grid;place-items:center;align-self:start;margin-top:.3rem;width:1.55rem;height:1.55rem;
+  border-radius:50%;font-weight:600;background:#eff3f2;color:#44564d;font-size:.87rem}
+#template-proof .proof-done .proof-num {background:#d9f1e4;color:#125945}
+#template-proof .proof-hint {grid-column:2;color:#455e56;font-size:.88rem;font-variant-numeric:tabular-nums}
+#template-proof li button {justify-self:start;padding:.4rem .7rem}
+#template-proof .proof-done button:not(:disabled) {border-color:transparent;text-decoration:underline;text-underline-offset:.2em;color:var(--green)}
+#template-proof .proof-done button:disabled {background:#f1f8f3;border-color:transparent;opacity:1;color:#125945}
+#template-proof .proof-feedback {font-weight:500;line-height:1.5;font-size:.93rem;margin:.75rem 0;color:var(--green);font-variant-numeric:tabular-nums}
+#template-proof .proof-error,#template-proof .proof-img-error {color:#992e28}
+#template-proof .proof-tools,#template-proof .proof-bar,#template-proof .proof-files {display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+#template-proof .proof-tools,#template-proof .proof-bar {justify-content:space-between}
+#template-proof .proof-files button {padding:.4rem .68rem;font-size:.88rem}
+#template-proof [aria-pressed="true"] {color:var(--green);border-color:#85b09c;background:#edf7f0;box-shadow:inset 0 0 0 1px var(--green)}
+#template-proof .proof-pdf {margin:.75rem 0 .35rem;position:relative;aspect-ratio:672/408;background:#f8faf9;
+  border-radius:.4rem;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+#template-proof .proof-pdf img {display:block;width:100%;height:auto}
+#template-proof .proof-img-error {position:absolute;inset:0;display:grid;place-items:center;margin:0;background:#fff2ef;padding:1rem}
+#template-proof .proof-boxes {position:absolute;inset:0;pointer-events:none}
+#template-proof .proof-boxes span {position:absolute}
+#template-proof .proof-table {border:1.5px solid #d95229;background:#df542a0c}
+#template-proof .proof-field {border:1px solid #21814e;background:#2e92570d}
+#template-proof .proof-line {border-left:1.5px solid #1568af}
+#template-proof .proof-view .hint {margin:.25rem 0;overflow-wrap:anywhere}
+@media(max-width:890px) {
+  #template-proof .proof-body {grid-template-columns:1fr;gap:1rem}
+  #template-proof .proof-chip {display:block;margin:.25rem 0 0 1rem}
+}
+@media(max-width:480px) {
+  #template-proof .proof-files button {padding:.32rem .48rem;font-size:.82rem}
+  #template-proof #proof-panel {padding:.8rem}
+}
+

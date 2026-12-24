@@ -1,0 +1,22 @@
+{
+  "corpus": "fictional-v1",
+  "templates": [
+    {"name":"standard","format":"csv","config":{"delimiter":";"},"matcher":{"headers":["Date","Amount","Purpose","Account"]},"train":["csv_standard.csv","csv_standard_train2.csv"]},
+    {"name":"changed","format":"csv","config":{"delimiter":"|","date_format":"%d.%m.%Y","column_map":{"posting_date":"Operation day","amount":"Value","purpose":"Note"}},"matcher":{"headers":["Operation day","Value","Note","Account"]},"train":["csv_changed.csv","csv_changed_train2.csv"]},
+    {"name":"csv_direction","format":"csv","config":{"delimiter":";","date_format":"%d.%m.%Y","column_map":{"posting_date":"Day","amount":"Value","direction":"Kind","purpose":"Memo"},"direction_values":{"outflow":["DB"],"inflow":["CR"]},"unsigned_direction":"unknown"},"matcher":{"headers":["Day","Value","Kind","Memo"]},"train":["csv_type.csv","csv_type_train2.csv"]},
+    {"name":"one_c","format":"one_c","config":{"account":"0001"},"matcher":{"markers":["0001"]},"train":["one_c.txt","one_c_train2.txt"]},
+    {"name":"pdf","format":"pdf","config":{},"matcher":{"headers":["Date","Amount","Purpose","Account"]},"train":["table.pdf","table_train2.pdf"]},
+    {"name":"pdf_manual","format":"pdf","config":{"table_strategy":"manual","table_bbox":[45,20,555,130],"column_splits":[160,270,370]},"matcher":{"headers":["Date","Amount","Description","Currency"]},"train":["layout.pdf","layout_train2.pdf"]}
+  ],
+  "cases": [
+    {"file":"csv_standard_holdout.csv","format":"csv","template":"standard","expected":[{"posting_date":"2026-04-08","amount":"4.50","direction":"outflow","purpose":"Sample H"}]},
+    {"file":"csv_changed_holdout.csv","format":"csv","template":"changed","expected":[{"posting_date":"2026-04-10","amount":"6.20","direction":"outflow","purpose":"Sample J"}]},
+    {"file":"csv_type_holdout.csv","format":"csv","template":"csv_direction","expected":[{"posting_date":"2026-04-20","amount":"5.25","direction":"outflow","purpose":"Sample debit D"},{"posting_date":"2026-04-21","amount":"1.50","direction":"inflow","purpose":"Sample credit E"}]},
+    {"file":"one_c_holdout.txt","format":"one_c","template":"one_c","expected":[{"posting_date":"2026-04-12","amount":"3.50","direction":"outflow","purpose":"Образец L"}]},
+    {"file":"table_holdout.pdf","format":"pdf","template":"pdf","expected":[{"posting_date":"2026-04-14","amount":"2.75","direction":"outflow","purpose":"Sample N"}]},
+    {"file":"layout_holdout.pdf","format":"pdf","template":"pdf_manual","expected":[{"posting_date":"2026-04-20","amount":"5.25","direction":"outflow","purpose":"Sample S"},{"posting_date":"2026-04-21","amount":"1.50","direction":"inflow","purpose":"Sample T"}]},
+    {"file":"unknown_structure.csv","format":"csv","template":null,"expected":[{"posting_date":"2026-04-15","amount":"11.20","direction":"inflow","purpose":"Sample unknown"}]},
+    {"file":"empty.csv","format":null,"template":null,"expected":[]},
+    {"file":"damaged.csv","format":null,"template":null,"expected":[]}
+  ]
+}

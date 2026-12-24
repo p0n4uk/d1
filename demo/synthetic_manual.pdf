@@ -1,0 +1,66 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 890 >>
+stream
+BT /F1 12 Tf 40 780 Td (BankStat training - FICTITIOUS STATEMENT) Tj ET
+BT /F1 12 Tf 40 744 Td (Account: 40702810900000000001) Tj ET
+BT /F1 12 Tf 330 744 Td (Currency: RUB) Tj ET
+BT /F1 12 Tf 40 718 Td (Period start: 2026-04-01) Tj ET
+BT /F1 12 Tf 330 718 Td (Period end: 2026-04-03) Tj ET
+BT /F1 12 Tf 40 692 Td (Opening balance: 10000.00) Tj ET
+BT /F1 12 Tf 330 692 Td (Closing balance: 21850.00) Tj ET
+BT /F1 12 Tf 40 666 Td (Total income: 15000.00) Tj ET
+BT /F1 12 Tf 330 666 Td (Total expense: 3150.00) Tj ET
+BT /F1 12 Tf 50 565 Td (Date) Tj ET
+BT /F1 12 Tf 205 565 Td (Amount) Tj ET
+BT /F1 12 Tf 365 565 Td (Purpose) Tj ET
+BT /F1 12 Tf 50 532 Td (2026-04-01) Tj ET
+BT /F1 12 Tf 205 532 Td (15000.00) Tj ET
+BT /F1 12 Tf 365 532 Td (Training payment) Tj ET
+BT /F1 12 Tf 50 499 Td (2026-04-02) Tj ET
+BT /F1 12 Tf 205 499 Td (-3000.00) Tj ET
+BT /F1 12 Tf 365 499 Td (Training rent) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 311 >>
+stream
+BT /F1 12 Tf 40 780 Td (BankStat training - CONTINUATION) Tj ET
+BT /F1 12 Tf 50 735 Td (Date) Tj ET
+BT /F1 12 Tf 205 735 Td (Amount) Tj ET
+BT /F1 12 Tf 365 735 Td (Purpose) Tj ET
+BT /F1 12 Tf 50 702 Td (2026-04-03) Tj ET
+BT /F1 12 Tf 205 702 Td (-150.00) Tj ET
+BT /F1 12 Tf 365 702 Td (Training bank fee) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+0000001257 00000 n 
+0000001383 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1744
+%%EOF

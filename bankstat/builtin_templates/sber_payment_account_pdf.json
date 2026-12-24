@@ -1,0 +1,36 @@
+{
+  "key": "sber_payment_account_pdf",
+  "name": "Сбербанк — выписка по платёжному счёту (PDF)",
+  "description": "Готовый шаблон ручной разметки: таблица без линий, строка операции начинается с даты и времени, направление проверяется по остатку после операции.",
+  "format": "pdf",
+  "matcher": {"markers": ["Выписка по платёжному счёту", "Сумма в валюте счёта", "Остаток средств"]},
+  "config": {
+    "table_strategy": "manual",
+    "first_page_bbox": [35, 400, 580, 760],
+    "table_bbox": [35, 75, 580, 812],
+    "column_splits": [99, 145, 184, 372, 493],
+    "column_names": ["Дата операции", "Время", "Код авторизации", "Описание операции", "Сумма", "Остаток"],
+    "row_start_columns": ["Дата операции", "Время"],
+    "join_continuations": true,
+    "continuation_columns": ["Описание операции"],
+    "max_row_height": 46,
+    "column_map": {
+      "posting_date": "Дата операции",
+      "amount": "Сумма",
+      "purpose": "Описание операции",
+      "balance_after": "Остаток"
+    },
+    "unsigned_direction": "outflow",
+    "balance_order": "desc",
+    "statement_currency": "RUB",
+    "metadata_regions": {
+      "account": [55, 165, 205, 180],
+      "period_start": [45, 245, 300, 262],
+      "period_end": [45, 245, 300, 262],
+      "opening_balance": [45, 270, 175, 310],
+      "total_income": [175, 288, 305, 310],
+      "total_expense": [305, 288, 435, 310],
+      "closing_balance": [435, 270, 580, 310]
+    }
+  }
+}

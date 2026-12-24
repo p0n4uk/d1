@@ -1,0 +1,99 @@
+[
+  {
+    "name": "Альфа-Банк CSV",
+    "format": "csv",
+    "config": {
+      "encoding": "cp1251",
+      "date_format": "%d.%m.%y",
+      "column_map": {
+        "posting_date": "Дата операции",
+        "income": "Приход",
+        "expense": "Расход",
+        "purpose": "Описание операции",
+        "account": "Номер счета",
+        "currency": "Валюта",
+        "bank_id": "Референс проводки"
+      }
+    },
+    "matcher": {
+      "headers": [
+        "Дата операции",
+        "Референс проводки",
+        "Приход",
+        "Расход"
+      ]
+    }
+  },
+  {
+    "name": "Райффайзенбанк CSV",
+    "format": "csv",
+    "config": {
+      "encoding": "cp1251",
+      "date_format": "%d.%m.%Y %H:%M",
+      "unsigned_direction": "inflow",
+      "column_map": {
+        "posting_date": "Дата транзакции",
+        "amount": "Сумма в валюте счета",
+        "currency": "Валюта счета",
+        "purpose": "Описание"
+      }
+    },
+    "matcher": {
+      "headers": [
+        "Дата транзакции",
+        "Сумма в валюте счета",
+        "Валюта счета"
+      ]
+    }
+  },
+  {
+    "name": "Сбербанк карта CSV",
+    "format": "csv",
+    "config": {
+      "header_row": 1,
+      "unsigned_direction": "inflow",
+      "column_map": {
+        "posting_date": "Дата совершения операции",
+        "amount": "Сумма в валюте счета",
+        "purpose": "Описание"
+      }
+    },
+    "matcher": {
+      "headers": [
+        "Дата совершения операции",
+        "Код авторизации",
+        "Сумма в валюте счета"
+      ]
+    }
+  },
+  {
+    "name": "ВТБ CSV с преамбулой",
+    "format": "csv",
+    "config": {
+      "encoding": "cp1251",
+      "header_row": 12,
+      "date_format": "%Y-%m-%d %H:%M:%S",
+      "unsigned_direction": "inflow",
+      "metadata_labels": {
+        "period_start": "Начало периода",
+        "period_end": "Конец периода"
+      },
+      "column_map": {
+        "posting_date": "Дата операции",
+        "amount": "Сумма пересчитанная в валюту счета",
+        "currency": "Валюта счета",
+        "purpose": "Основание"
+      }
+    },
+    "matcher": {
+      "headers": [
+        "Номер карты/счета/договора",
+        "Сумма пересчитанная в валюту счета",
+        "Основание"
+      ],
+      "markers": [
+        "Выписка по счету/карте"
+      ]
+    }
+  }
+]

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">BankStat</title>
+  <defs>
+    <linearGradient id="stone" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#113f43"/>
+      <stop offset="1" stop-color="#0b242e"/>
+    </linearGradient>
+  </defs>
+  <rect x="7" y="7" width="242" height="242" rx="56" fill="url(#stone)" stroke="#247467" stroke-width="2"/>
+  <path d="M56 92V67q0-12 12-12h25m70 0h25q12 0 12 12v25m0 72v25q0 12-12 12h-25m-70 0H68q-12 0-12-12v-25"
+        fill="none" stroke="#62e7bd" stroke-width="11" stroke-linecap="round"/>
+  <path d="M94 61h49l34 34v91a8 8 0 0 1-8 8H94a8 8 0 0 1-8-8V69a8 8 0 0 1 8-8Z"
+        fill="#f3f8e9"/>
+  <path d="M143 61v27a7 7 0 0 0 7 7h27Z" fill="#9cdcca"/>
+  <path d="M104 117h51m-51 18h42m-42 18h25" fill="none" stroke="#214b4e" stroke-width="9" stroke-linecap="round"/>
+  <path d="m140 166 7 7 15-15" fill="none" stroke="#188266" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

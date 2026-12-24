@@ -1,0 +1,33 @@
+{
+  "key": "capital_one_card_csv",
+  "name": "Capital One — операции по карте (CSV)",
+  "description": "Используется дата проводки Posted Date. Дата совершения покупки сохраняется отдельно. Дебет и кредит указаны в разных столбцах, валюта USD.",
+  "format": "csv",
+  "matcher": {
+    "headers": [
+      "Transaction Date",
+      "Posted Date",
+      "Card No.",
+      "Description",
+      "Category",
+      "Debit",
+      "Credit"
+    ]
+  },
+  "config": {
+    "delimiter": ",",
+    "date_format": "%Y-%m-%d",
+    "amount_format": {
+      "decimal_separator": ".",
+      "thousands_separator": ","
+    },
+    "column_map": {
+      "posting_date": "Posted Date",
+      "document_date": "Transaction Date",
+      "expense": "Debit",
+      "income": "Credit",
+      "purpose": "Description"
+    },
+    "statement_currency": "USD"
+  }
+}

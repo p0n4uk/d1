@@ -1,0 +1,33 @@
+{
+  "key": "chase_checking_csv",
+  "name": "Chase — операции по счёту (CSV)",
+  "description": "Даты ММ/ДД/ГГГГ и суммы в долларах США. Направление берётся из Details (DEBIT, CREDIT), а не из кода операции Type.",
+  "format": "csv",
+  "matcher": {
+    "headers": [
+      "Details",
+      "Posting Date",
+      "Description",
+      "Amount",
+      "Type",
+      "Balance",
+      "Check or Slip #"
+    ]
+  },
+  "config": {
+    "delimiter": ",",
+    "date_format": "%m/%d/%Y",
+    "amount_format": {
+      "decimal_separator": ".",
+      "thousands_separator": ","
+    },
+    "column_map": {
+      "posting_date": "Posting Date",
+      "amount": "Amount",
+      "direction": "Details",
+      "purpose": "Description",
+      "balance_after": "Balance"
+    },
+    "statement_currency": "USD"
+  }
+}

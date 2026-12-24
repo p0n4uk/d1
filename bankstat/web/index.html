@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Банковские выписки</title>
+  <link rel="icon" type="image/svg+xml" href="/web/bankstat-icon.svg">
+  <link rel="stylesheet" href="/web/style.css">
+  <link rel="stylesheet" href="/web/analytics.css">
+  <link rel="stylesheet" href="/web/batch.css">
+  <link rel="stylesheet" href="/web/export-1c.css">
+  <link rel="stylesheet" href="/web/reconciliation.css">
+  <script src="/web/app.js" defer></script>
+  <script src="/web/export-1c.js" defer></script>
+  <script src="/web/reconciliation.js" defer></script>
+  <script src="/web/analytics.js" defer></script>
+  <script src="/web/batch.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap masthead">
+    <div class="brand"><img src="/web/bankstat-icon.svg" alt="" width="36" height="36"><h1>Банковские выписки</h1></div>
+    <nav class="top-tabs" role="tablist" aria-label="Разделы программы">
+      <button id="tab-btn-workspace" class="tab-btn" role="tab" type="button" aria-selected="true" aria-controls="tab-workspace">Выписки</button>
+      <button id="tab-btn-guide" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="tab-guide">Справка</button>
+    </nav>
+    <span class="local-note" id="local-note" title="Файлы обрабатываются на этом компьютере">Локальный режим</span>
+  </div></header>
+  <main class="wrap">
+    <div id="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="tab-workspace" role="tabpanel" aria-labelledby="tab-btn-workspace">
+    <nav class="workspace-nav" aria-label="Перейти к разделу">
+      <a href="#upload-section">Новая выписка</a><a href="#template-section">Шаблоны</a><a id="link-result" href="#result-section" hidden>Операции</a><a href="#history-section">История</a><a href="#rules-section">Правила категорий</a>
+    </nav>
+    <!-- demo:proof -->
+    <div class="import-layout">
+    <section class="card" id="upload-section" aria-labelledby="upload-title">
+      <div class="section-head"><h2 id="upload-title">Новая выписка</h2><button type="button" class="help-link" data-guide-target="guide-formats">Форматы файлов</button></div>
+      <label id="file-drop" class="file-drop">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v4h16v-4M12 16V4m-5 5 5-5 5 5"/></svg>
+        <span><strong id="file-caption">Выберите файл или перетащите его сюда</strong><small id="file-info">CSV, PDF или 1С:КлиентБанк (.txt) · до 10 МБ</small></span>
+        <input id="file" type="file" aria-label="Файл выписки" accept=".csv,.txt,.pdf">
+      </label>
+      <div class="actions file-actions"><button id="process" type="button" class="primary" disabled>Обработать файл</button><button id="detect" type="button" disabled>Определить формат</button><button id="inspect" type="button" disabled>Показать строки и столбцы</button></div>
+      <p class="hint">В историю попадают только обработанные файлы. Предпросмотр ничего не сохраняет.</p>
+      <details id="batch-import" data-phase="empty">
+        <summary>Несколько выписок или папка <span id="batch-count"></span></summary>
+        <p class="hint">До 100 файлов CSV, PDF или TXT, по 10 МБ каждый. Из папки попадут и файлы из подпапок. К каждому файлу применяется автоподбор. Если шаблон неоднозначен, выберите его при одиночном импорте.</p>
+        <div class="inline-actions">
+          <button type="button" id="batch-choose-files">Выбрать файлы</button>
+          <input id="batch-files" type="file" multiple accept=".csv,.pdf,.txt" aria-label="Файлы для пакетной обработки" hidden>
+          <button type="button" id="batch-choose-folder">Выбрать папку</button>
+          <input id="batch-folder" type="file" webkitdirectory multiple aria-label="Папка с выписками" hidden>
+          <button type="button" class="text-btn" id="batch-clear" hidden>Очистить список</button>
+        </div>
+        <p class="hint" id="batch-selection-hint" hidden>Снимите отметки с лишних файлов. Новый выбор заменит список, но не удалит результаты из истории.</p>
+        <p id="batch-status" role="status" aria-atomic="true"></p>
+        <progress id="batch-progress" value="0" max="1" aria-label="Ход пакетной обработки" hidden></progress>
+        <p id="batch-skipped" class="hint" hidden></p>
+        <label id="batch-all-label" hidden><input type="checkbox" id="batch-all">Выбрать все подходящие файлы</label>
+        <div id="batch-summary" role="group" aria-label="Фильтр по результатам пакета" hidden></div>
+        <ul id="batch-results" aria-label="Файлы и результаты обработки" hidden></ul>
+        <p id="batch-active-hint" class="hint" hidden>Сейчас: <bdi></bdi>. <span></span></p>
+        <div class="inline-actions" id="batch-actions" hidden>
+          <button type="button" class="primary" id="batch-start" disabled>Обработать выбранные</button>
+          <button type="button" id="batch-stop" hidden>Пауза после текущего</button>
+          <button type="button" class="danger" id="batch-cancel" hidden>Отменить оставшиеся</button>
+          <button type="button" id="batch-retry" hidden>Повторить без результата</button>
+          <button type="button" id="batch-open-last" hidden>Открыть последний результат</button>
+        </div>
+      </details>
+      <div id="detection" class="panel empty">Выберите файл, чтобы увидеть формат и подходящие шаблоны.</div>
+      <div id="structure" class="panel empty">Здесь появятся первые строки документа. Для PDF можно также открыть исходную страницу.</div>
+    </section>
+    <section class="card" id="template-section" aria-labelledby="template-title">
+      <div class="section-head"><h2 id="template-title">Шаблон обработки</h2><button type="button" class="help-link" data-guide-target="guide-templates">Как настроить шаблон →</button></div>
+      <div class="grid">
+        <label>Сохранённый шаблон <select id="template"><option value="">Автоподбор / новый</option></select></label>
+        <label>Версия <select id="version"><option value="">Без версии</option></select></label>
+      </div>
+      <p class="hint">Можно оставить автоматический подбор. Для нестандартной выписки настройте столбцы вручную.</p>
+      <details id="builder"><summary>Настройка без кода</summary>
+        <div class="grid">
+          <label>Название шаблона <input id="template-name" placeholder="Например, выписка банка А"></label>
+          <label>Формат <select id="format"><option value="csv">CSV</option><option value="pdf">PDF</option><option value="one_c">1С:КлиентБанк</option></select></label>
+          <label>Кодировка <select id="encoding"><option value="">Авто</option><option>utf-8-sig</option><option>utf-8</option><option>cp1251</option></select></label>
+          <label>Формат даты <select id="date-format"><option value="">Авто</option><option value="%Y-%m-%d">ГГГГ-ММ-ДД</option><option value="%m/%d/%Y">ММ/ДД/ГГГГ (США)</option><option value="%d.%m.%Y">ДД.ММ.ГГГГ</option><option value="%d/%m/%Y">ДД/ММ/ГГГГ</option><option value="%d.%m.%y">ДД.ММ.ГГ</option><option value="%d.%m.%Y %H:%M">ДД.ММ.ГГГГ ЧЧ:ММ</option><option value="%d.%m.%Y %H:%M:%S">ДД.ММ.ГГГГ ЧЧ:ММ:СС</option><option value="%Y-%m-%d %H:%M:%S">ГГГГ-ММ-ДД ЧЧ:ММ:СС</option></select></label>
+          <label>Десятичный разделитель <select id="decimal-separator"><option value="">Авто</option><option value=".">Точка (12.50)</option><option value=",">Запятая (12,50)</option></select></label>
+          <label>Разделитель тысяч <select id="thousands-separator"><option value="">Нет / авто</option><option value=".">Точка (1.000)</option><option value=",">Запятая (1,000)</option><option value=" ">Пробел (1 000)</option><option value="&#160;">Неразрывный пробел</option><option value="&#8239;">Узкий неразрывный пробел</option><option value="'">Апостроф (1'000)</option></select></label>
+          <label>Счёт владельца (при нескольких счетах) <input id="account" autocomplete="off"></label>
+          <label>Валюта выписки, если её нет в файле <input id="statement-currency" placeholder="Например, RUB" maxlength="5"></label>
+          <label class="wide">Признаки документа для автоподбора (через ;) <input id="matcher-markers" placeholder="Например, Выписка по платёжному счёту; Сумма в валюте счёта"></label>
+        </div>
+        <p class="hint">Признаки — фразы, которые всегда есть в шапке документа этого вида. Вместе с названиями столбцов они помогают выбрать шаблон автоматически. Для файлов без строки заголовка признаки обязательны: названия «Столбец 1…N» не отличают один банк от другого.</p>
+        <div id="csv-options" class="grid">
+          <label>Разделитель <select id="delimiter"><option value="">Авто</option><option value=",">Запятая</option><option value=";">Точка с запятой</option><option value="tab">Табуляция</option><option value="|">Вертикальная черта</option></select></label>
+          <label>Строка заголовка / первой операции <input id="header-row" type="number" min="1" placeholder="Авто"></label>
+          <label><input id="headerless" type="checkbox"> В файле нет заголовков; первая указанная строка уже операция</label>
+        </div>
+        <div id="pdf-options" class="grid" hidden>
+          <label>Поиск таблицы <select id="table-strategy"><option value="auto">Авто: линии, затем текст</option><option value="lines">По линиям</option><option value="text">По расположению текста</option><option value="manual">По нарисованным границам</option></select></label>
+          <label>Номер таблицы (с нуля) <input id="table-number" type="number" min="0" placeholder="Первая"></label>
+          <label>Колонка начала операции <input id="start-column" placeholder="Например, Дата"></label>
+          <label>Область таблицы: X слева <input id="bbox-left" type="number" min="0" step="any" placeholder="Вся страница"></label>
+          <label>Y сверху <input id="bbox-top" type="number" min="0" step="any" placeholder="Вся страница"></label>
+          <label>X справа <input id="bbox-right" type="number" min="0" step="any" placeholder="Вся страница"></label>
+          <label>Y снизу <input id="bbox-bottom" type="number" min="0" step="any" placeholder="Вся страница"></label>
+          <label>Границы столбцов X <input id="column-splits" placeholder="Например, 160; 270; 370"></label>
+          <label>Метки заголовка через запятую <input id="header-labels" placeholder="Дата, Сумма"></label>
+          <label><input id="join-continuations" type="checkbox"> Объединять продолжения строк</label>
+          <label><input id="join-pages" type="checkbox"> Объединять через страницы</label>
+          <label>Названия столбцов разметки (через ;) <input id="column-names" placeholder="Дата; Время; Описание; Сумма; Остаток"></label>
+          <label>Наибольшая высота одной операции, pt <input id="max-row-height" type="number" min="1" max="1000" step="any" placeholder="Без ограничения"></label>
+          <label>Область таблицы на 1-й странице <input id="first-page-bbox" placeholder="Как на остальных страницах"></label>
+          <div id="pdf-visual" class="pdf-visual">
+            <h3>Разметка страницы PDF</h3>
+            <p class="hint">Откройте страницу. В режиме «Выделить таблицу» обведите таблицу мышью. Затем нажмите «Добавить границы» и щёлкните внутри таблицы между столбцами. Если на первой странице таблица начинается ниже из-за шапки, откройте страницу 1 и выделите её область кнопкой «Таблица 1-й страницы». Реквизиты шапки (остатки, период, счёт) можно отметить прямоугольником: в область может попасть и подпись — система возьмёт из неё дату, сумму или номер счёта. Координаты сохранятся в шаблоне для страниц такого же размера.</p>
+            <div class="actions"><button id="pdf-prev-page" type="button" class="btn-secondary" disabled>← Назад</button><label>Страница <input id="pdf-page-number" type="number" min="1" value="1"></label><span id="pdf-page-total"></span><button id="pdf-next-page" type="button" class="btn-secondary" disabled>Вперёд →</button><button id="pdf-open-page" type="button">Открыть страницу</button><button id="pdf-select-area" type="button" aria-pressed="true">Выделить таблицу</button><button id="pdf-add-split" type="button" aria-pressed="false">Добавить границы</button><button id="pdf-remove-split" type="button">Убрать правую границу</button><button id="pdf-first-area" type="button" aria-pressed="false">Таблица 1-й страницы</button></div>
+            <div class="actions"><label>Реквизит <select id="region-field"><option value="opening_balance">Начальный остаток</option><option value="closing_balance">Конечный остаток</option><option value="total_income">Всего поступило</option><option value="total_expense">Всего списано</option><option value="period_start">Начало периода</option><option value="period_end">Конец периода</option><option value="account">Номер счёта</option><option value="currency">Валюта</option><option value="bank">Банк</option></select></label><button id="pdf-region" type="button" aria-pressed="false">Отметить область реквизита</button></div>
+            <div id="region-list" class="region-list"></div>
+            <div id="pdf-visual-stage" class="pdf-visual-stage" hidden><img id="pdf-visual-image" alt="Страница PDF для разметки"><div id="pdf-visual-overlay" class="pdf-visual-overlay"></div></div>
+          </div>
+        </div>
+        <div id="metadata-labels" class="metadata-labels"><h3>Реквизиты в шапке документа</h3><p class="hint">Введите надпись перед значением, например «Начальный остаток:». В PDF поиск идёт по началу строки, в CSV — по первой ячейке строк над таблицей («Начало периода;2019-07-07»).</p>
+            <label>Начальный остаток <input id="label-opening" placeholder="Начальный остаток:"></label>
+            <label>Конечный остаток <input id="label-closing" placeholder="Конечный остаток:"></label>
+            <label>Всего поступило <input id="label-total-income" placeholder="Поступления:"></label>
+            <label>Всего списано <input id="label-total-expense" placeholder="Списания:"></label>
+            <label>Начало периода <input id="label-period-start" placeholder="С:"></label>
+            <label>Конец периода <input id="label-period-end" placeholder="По:"></label>
+            <label>Валюта <input id="label-currency" placeholder="Валюта:"></label>
+            <label>Счёт <input id="label-account" placeholder="Счёт:"></label>
+            <label>Банк <input id="label-bank" placeholder="Банк:"></label>
+          </div>
+        <div id="mapping-area"><h3>Назначить значения столбцов</h3><p class="hint">Откройте строки документа выше. Для каждого столбца выберите, что он означает: дату, сумму, получателя и другие поля. Затем проверьте результат и сохраните шаблон с понятным названием.</p><div id="mapping" class="grid"></div></div>
+        <div id="direction-options"><h3>Направление операции</h3><p class="hint">Если в файле есть отдельный столбец с типом операции, назначьте ему поле «Направление» выше. Укажите его значения для прихода и расхода через точку с запятой. Для суммы без знака и без такого столбца выберите правило.</p><div class="grid">
+          <label>Значения прихода <input id="inflow-values" placeholder="Поступление; Зачисление"></label>
+          <label>Значения расхода <input id="outflow-values" placeholder="Списание; Платёж"></label>
+          <label>Сумма без знака и типа <select id="unsigned-direction"><option value="unknown">Не определять: нужна проверка</option><option value="inflow">Считать приходом</option><option value="outflow">Считать расходом</option></select></label>
+          <label>Сверка по остатку после операции <select id="balance-order"><option value="">Не выполнять</option><option value="asc">Строки от старых операций к новым</option><option value="desc">Строки от новых операций к старым</option></select></label>
+        </div><p class="hint">Если в выписке есть столбец «Остаток» после каждой операции, назначьте ему поле «Остаток после операции». Тогда каждая сумма сверяется с изменением остатка, а направление суммы без знака определяется по этому изменению.</p></div>
+        <div class="grid"><label>Обязательные поля <select id="required" multiple size="4"><option value="posting_date">Дата операции</option><option value="amount">Сумма</option><option value="direction">Направление</option><option value="purpose">Назначение</option></select></label>
+          <label>Пропустить строки: колонка <select id="skip-column"><option value="">Нет</option></select><input id="skip-value" placeholder="Точное значение"></label></div>
+        <p class="hint">Версия сохраняется отдельно; действующая версия не меняется.</p>
+        <div class="actions"><button id="preview" class="primary" type="button">Проверить на файле</button><button id="save-version" type="button">Сохранить новую версию</button></div>
+      </details>
+      <div id="preview-result" class="panel empty">Предпросмотр покажет операции, ошибки и обязательные поля до сохранения.</div>
+      <details id="manage-templates"><summary>Импорт, экспорт и активация</summary><div class="actions"><a id="export-template" download hidden>Скачать шаблон (JSON)</a><label>Загрузить шаблон из файла <input id="import-template" type="file" accept=".json,application/json"></label></div>
+      <div class="actions"><label>Второй образец <input id="second-file" type="file" accept=".csv,.txt,.pdf"></label><button id="test-version" type="button">Проверить версию на двух образцах</button><button id="activate" type="button">Сделать версию действующей</button></div>
+      <p class="hint">Для активации нужны два разных успешно проверенных файла. Черновик можно использовать вручную.</p>
+      </details>
+    </section>
+    </div>
+    <section class="card" id="result-section" aria-labelledby="result-title" hidden>
+      <div class="section-head"><h2 id="result-title" tabindex="-1">Операции</h2><div class="inline-actions"><button type="button" id="analytics-open" aria-haspopup="dialog" aria-controls="analytics-panel">Аналитика</button><button type="button" id="source-toggle" aria-pressed="false" aria-controls="source-panel">Показать исходник</button><button type="button" id="back-to-batch" hidden>К пакету</button><button type="button" id="back-to-history">К истории</button><button type="button" class="help-link" data-guide-target="guide-review">Проверка и выгрузка</button></div></div>
+      <div id="result-meta"></div>
+      <section id="reconciliation" aria-label="Сверка выписки">
+      <div id="reconciliation-totals"></div>
+      <div id="export-1c-check" role="region" aria-labelledby="export-1c-title" tabindex="-1" data-state="checking">
+        <div class="export-heading">
+          <strong id="export-1c-title" role="status" aria-live="polite">Проверяем реквизиты для 1С…</strong>
+          <span id="export-1c-next"></span>
+        </div>
+        <div id="export-1c-info"></div>
+      </div>
+      </section>
+      <form id="filters" class="filters" role="search" aria-label="Поиск и фильтры по всем операциям">
+        <label class="operation-search">Поиск по выписке<input id="operation-query" type="search" name="q" maxlength="200" placeholder="Контрагент, назначение, ИНН…" autocomplete="off"></label>
+        <label>Направление<select id="operation-direction" name="direction"><option value="">Все операции</option><option value="inflow">Приход</option><option value="outflow">Расход</option><option value="unknown">Не определено</option></select></label>
+        <label>Валюта<select id="operation-currency" name="currency"><option value="">Все валюты</option></select></label>
+        <div class="inline-actions"><button type="button" id="more-filters" aria-expanded="false" aria-controls="range-filters">Даты и суммы</button><button type="button" id="reset-filters" class="text-btn">Сбросить</button></div>
+        <div class="range-filters" id="range-filters" hidden>
+          <label>Дата с<input type="date" name="date_from"></label><label>Дата по<input type="date" name="date_to"></label>
+          <label>Сумма от<input type="text" inputmode="decimal" name="amount_min" maxlength="36" placeholder="0,00"></label><label>Сумма до<input type="text" inputmode="decimal" name="amount_max" maxlength="36" placeholder="Без ограничения"></label>
+          <button type="submit" class="primary">Применить</button>
+        </div>
+      </form>
+      <p id="filter-note" role="status" class="hint"></p>
+      <div id="operation-stats" aria-live="polite"></div>
+      <div class="result-workspace">
+        <div id="result" class="panel empty">После обработки здесь появятся операции и диагностика.</div>
+        <aside hidden id="source-panel" class="panel empty" aria-label="Исходный документ">Исходный документ появится рядом с операциями.</aside>
+      </div>
+      <details id="category-details"><summary>Категории по всей выписке</summary><div id="categories" class="panel empty" hidden></div></details>
+      <details id="correction-area" hidden><summary>Исправления и журнал изменений</summary>
+        <h3>Исправить поле операции</h3>
+        <div class="grid">
+          <label>Номер операции <input id="correction-index" type="number" min="1" value="1"></label>
+          <label>Поле <select id="correction-field"><option value="posting_date">Дата операции</option><option value="document_date">Дата документа</option><option value="amount">Сумма</option><option value="direction">Направление</option><option value="payee">Получатель</option><option value="payer">Плательщик</option><option value="purpose">Назначение</option><option value="document_number">Номер документа</option><option value="category">Категория</option></select></label>
+          <label>Новое значение <input id="correction-value" aria-describedby="correction-help"><span id="correction-help" class="hint"></span></label>
+          <label>Причина <input id="correction-reason" placeholder="Почему исправлено"></label>
+          <label>Автор <input id="correction-author" value="Оператор" placeholder="ФИО или должность"></label>
+        </div>
+        <button id="correct" type="button">Сохранить исправление</button>
+        <div id="corrections" class="panel empty">Исправлений нет.</div>
+      </details>
+      <p class="hint">Принятие и выгрузка относятся ко всей выписке, независимо от фильтров.</p>
+      <div id="result-actions" class="actions" hidden><button id="accept" class="primary" type="button">Принять результат</button><button id="rerun" type="button">Повторить обработку</button><a id="export-json" download>Скачать JSON</a><a id="export-csv" download>Скачать CSV</a><div class="export-action">
+          <button id="export-1c" type="button" disabled aria-describedby="export-1c-title">Выгрузить для 1С (kl_to_1c.txt)</button>
+          <button type="button" id="export-1c-reason" class="text-btn" aria-controls="export-1c-check" disabled>Проверяем реквизиты…</button>
+        </div><button id="delete-document" class="danger" type="button">Удалить исходный документ и задания</button></div>
+    </section>
+    <section class="card" id="history-section" aria-labelledby="history-title">
+      <div class="section-head"><h2 id="history-title">История заданий</h2><div class="inline-actions"><button type="button" id="analytics-history" aria-haspopup="dialog" aria-controls="analytics-panel">Сравнить выписки</button><button id="refresh-history" type="button">Обновить историю</button></div></div>
+      <div id="history" class="panel empty" aria-labelledby="history-title" aria-live="polite">Загрузка сохранённых заданий…</div>
+      <details id="history-advanced"><summary>Открыть по идентификатору</summary><div class="actions"><label>ID задания<input id="job-id" placeholder="Идентификатор задания"></label><button id="open-job" type="button">Открыть</button></div></details>
+    </section>
+    <details class="card" id="rules-section"><summary id="rules-title">Правила категорий</summary>
+      <div class="section-head"><h3>Классификация операций</h3><button type="button" class="help-link" data-guide-target="guide-rules">Как работают правила →</button></div>
+      <p class="hint">Правила проверяются сверху вниз; операция получает категорию первого правила, слово которого встречается в выбранных полях. Регистр и буква «ё» не учитываются. Каждое сохранение создаёт новую версию правил; уже обработанные задания сохраняют прежнюю классификацию, а «Повторить обработку» применит действующую версию.</p>
+      <p class="hint">Предпросмотр и повторная обработка используют исходные данные без ручных исправлений. Правки сохраняются в прежнем задании.</p>
+      <p id="rules-version" class="hint"></p>
+      <div class="structure-scroll"><table id="rules-table"><thead><tr><th>№</th><th>Категория</th><th>Слова (через ;)</th><th>Направление</th><th>Где искать</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="actions"><button id="rule-add" type="button">Добавить правило</button><button id="rules-preview" type="button">Проверить на открытом задании</button><button id="rules-save" type="button">Сохранить новую версию правил</button></div>
+      <div id="rules-result" class="panel empty">Откройте задание в разделе «Операции», чтобы увидеть, как правила распределят его операции.</div>
+    </details>
+    </div>
+    <div id="tab-guide" role="tabpanel" aria-labelledby="tab-btn-guide" hidden>
+      <div class="guide-toolbar">
+        <button id="guide-back-workspace" type="button" aria-keyshortcuts="Escape"><span aria-hidden="true">←</span><span id="guide-back-label">К выпискам</span><kbd aria-hidden="true">Esc</kbd></button>
+        <input id="guide-search" class="guide-search" type="search" aria-label="Поиск по справке" placeholder="Поиск по справке">
+      </div>
+      <section class="card" id="guide-top">
+        <p class="hint">Встроенное руководство пользователя. Все данные обрабатываются локально на этом компьютере; переключение между вкладками сохраняет открытое задание и настройки формы.</p>
+        <nav class="guide-toc" aria-label="Оглавление справки">
+          <a href="#guide-quickstart">1. Быстрый старт</a>
+          <a href="#guide-formats">2. Форматы файлов</a>
+          <a href="#guide-templates">3. Шаблоны и 2 образца</a>
+          <a href="#guide-pdf">4. Разметка PDF и OCR</a>
+          <a href="#guide-review">5. Проверка и диагностика</a>
+          <a href="#guide-rules">6. Классификация и ИНН</a>
+          <a href="#guide-export-1c">7. Выгрузка в 1С</a>
+          <a href="#guide-storage">8. Хранение и частые вопросы</a>
+        </nav>
+      </section>
+      <div id="guide-search-empty" class="card guide-empty" hidden>По вашему запросу ничего не найдено. Попробуйте более короткое слово, например: <code>CSV</code>, <code>PDF</code>, <code>1С</code>, <code>шаблон</code>, <code>ИНН</code> или <code>остаток</code>.</div>
+      <section class="card guide-section" id="guide-quickstart">
+        <h2>1. Быстрый старт за 4 шага</h2>
+        <div class="guide-steps">
+          <div class="guide-step"><strong>Шаг 1. Выберите файл</strong>Загрузите выписку <code>CSV</code>, <code>PDF</code> или <code>1С:КлиентБанк (.txt)</code> в разделе «Новая выписка» и нажмите <em>«Определить формат»</em>.</div>
+          <div class="guide-step"><strong>Шаг 2. Проверьте шаблон</strong>Файлы 1С и выписки Сбербанка (PDF) обрабатываются сразу. Для нового CSV или PDF один раз сопоставьте столбцы в разделе «Шаблон обработки» и сохраните шаблон.</div>
+          <div class="guide-step"><strong>Шаг 3. Сверьте результат</strong>Нажмите <em>«Обработать файл»</em> в разделе «Новая выписка». Проверьте операции, диагностику и сверку с исходником в правой панели.</div>
+          <div class="guide-step"><strong>Шаг 4. Сохраните результат</strong>CSV и JSON доступны сразу. Для файла <code>kl_to_1c.txt</code> посмотрите проверку над таблицей. Если программа попросит подтверждение, сверьте операции и нажмите <em>«Принять результат»</em>.</div>
+        </div>
+        <div class="guide-callout"><strong>Совет:</strong> кнопки <em>«Определить формат»</em>, <em>«Показать строки и столбцы»</em> и <em>«Проверить на файле»</em> работают в режиме предпросмотра — они не записывают файл в историю и базу данных.</div>
+      </section>
+      <section class="card guide-section" id="guide-formats">
+        <h2>2. Поддерживаемые форматы и их особенности</h2>
+        <table>
+          <thead><tr><th>Формат</th><th>Расширения</th><th>Автораспознавание</th><th>На что обратить внимание</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1С:КлиентБанк</strong></td><td><code>.txt</code></td><td>Работает сразу без шаблона (версии 1.01–1.03, CP1251/UTF-8)</td><td>Если в одном файле несколько счетов, укажите нужный 20-значный счёт в поле <em>«Счёт владельца»</em>.</td></tr>
+            <tr><td><strong>CSV / текст с разделителями</strong></td><td><code>.csv</code>, <code>.txt</code></td><td>Стандартные заголовки определяются автоматически; нестандартные — через шаблон</td><td>Если перед таблицей есть шапка банка, укажите номер строки заголовка. Для файлов в кодировке Windows выберите <code>cp1251</code>.</td></tr>
+            <tr><td><strong>PDF и сканы</strong></td><td><code>.pdf</code></td><td>Встроенный шаблон для выписки Сбербанка по платёжному счёту; для других банков — поиск таблицы или разметка мышью</td><td>Максимум 150 страниц и 10 МБ. Для страниц без текста программа пробует локальное распознавание Tesseract. При сообщении <code>ocr_review</code> сверьте с оригиналом даты, суммы и направления операций.</td></tr>
+          </tbody>
+        </table>
+        <h3>Как обработать сразу несколько выписок</h3>
+        <p>В разделе «Новая выписка» раскройте «Несколько выписок или папка». Выберите файлы или папку вместе с подпапками. Несколько файлов можно перетащить в область загрузки. За один раз можно выбрать до 1 000 файлов, из них до 100 подходящих выписок, не более 10 МБ каждая. Большую папку разделите на части.</p>
+        <p>Проверьте список, снимите лишние отметки и нажмите «Обработать выбранные». Выписки обрабатываются по очереди с автоматическим подбором шаблона, без ручных настроек для одиночного файла. Ошибка в одной выписке не прерывает обработку остальных. Если нужен конкретный шаблон или счёт, загрузите эту выписку отдельно.</p>
+        <p>Общая шкала показывает, сколько файлов обработано. Движущаяся полоска рядом с именем означает, что файл разбирается. Точный процент внутри файла недоступен. По завершении рядом появится результат или описание ошибки.</p>
+        <p>«Пауза после текущего» сохранит очередь до нажатия «Продолжить». Кнопка «Отменить» уберёт один ожидающий файл, «Отменить оставшиеся» уберёт все ожидающие. Начатый файл программа обработает до конца. Чтобы запустить отменённый файл, выберите его заново.</p>
+        <p>После обработки нажмите на нужный итог над списком: «Готовы к 1С», «На проверку», «Не обработаны» или «Все». Готовность рассчитывается по тем же условиям, что и при выгрузке одного файла. Сама выгрузка выполняется отдельно, в карточке выписки.</p>
+        <p>Кнопка «Открыть» покажет результат конкретной выписки. Если ответ не получен, можно повторить только такие запросы. При очистке списка или закрытии окна очередь исчезнет, а обработанные выписки останутся в истории.</p>
+      </section>
+      <section class="card guide-section" id="guide-templates">
+        <h2>3. Настройка шаблона без кода и активация на 2 образцах</h2>
+        <p>В режиме «Демонстрация» откройте «Повторное использование PDF-шаблона» и проверьте готовую разметку на двух разных PDF (A и B). После активации откройте контрольный файл C. Его суммы отличаются от первых двух. Программа применяет шаблон по признакам документа, а данные каждый раз читает заново. Учебные образцы вымышлены.</p>
+        <p>Если банк выгружает CSV или PDF со своими названиями столбцов, достаточно настроить шаблон один раз:</p>
+        <ol>
+          <li>В разделе «Новая выписка» выберите файл и нажмите <em>«Показать строки и столбцы»</em>. Если сверху есть реквизиты банка, укажите <strong>«Строка заголовка / первой операции»</strong> и нажмите <em>«Показать строки и столбцы»</em> повторно. Если заголовков нет совсем — отметьте флажок <strong>«В файле нет заголовков»</strong>.</li>
+          <li>В разделе «Шаблон обработки» назначьте столбцам смысловые поля: <code>Дата операции</code>, <code>Сумма</code> (или отдельно <code>Приход</code> и <code>Расход</code>), <code>Назначение</code>, <code>Получатель</code>, <code>Плательщик</code>, <code>ИНН</code>, <code>Остаток после операции</code>.</li>
+          <li>Если направление задаётся отдельным столбцом (например, <code>CR</code> / <code>DB</code>), назначьте ему поле <strong>«Направление»</strong> и перечислите значения через точку с запятой в полях <em>«Значения прихода»</em> и <em>«Значения расхода»</em>. Для суммы без знака выберите правило <em>«Сумма без знака и типа»</em> или включите <em>«Сверка по остатку после операции»</em>.</li>
+          <li>Укажите <strong>«Признаки документа для автоподбора»</strong> — 1–2 характерные фразы из шапки файла через <code>;</code> (для файлов без заголовков это обязательно).</li>
+          <li>Нажмите <em>«Проверить на файле»</em>, введите понятное <strong>«Название шаблона»</strong> и нажмите <em>«Сохранить новую версию»</em>.</li>
+          <li><strong>Правило двух образцов:</strong> сохранённая версия сначала является черновиком (её уже можно выбирать вручную). Чтобы программа выбирала шаблон автоматически, выберите <strong>«Второй образец»</strong> того же банка (другой файл), нажмите <em>«Проверить версию на двух образцах»</em>, затем — <em>«Сделать версию действующей»</em>.</li>
+        </ol>
+        <div class="guide-callout"><strong>Перенос шаблонов:</strong> любой шаблон можно выгрузить кнопкой <em>«Скачать шаблон (JSON)»</em> и загрузить на другом рабочем месте через <em>«Загрузить шаблон из файла»</em>. Импортированная версия также создаётся как черновик до проверки на двух образцах.</div>
+      </section>
+      <section class="card guide-section" id="guide-pdf">
+        <h2>4. Разметка PDF и распознавание сканов (OCR)</h2>
+        <p>Если в PDF выделяются отдельные слова, начните с «Обработать файл». Когда программа смешивает столбцы или пропускает строки, задайте расположение таблицы вручную. OCR решает другую задачу: читает буквы и цифры на изображении.</p>
+        <h3>Практика: «PDF без сетки»</h3>
+        <p>В деморежиме выберите <code>synthetic_manual.pdf</code>. Для своего файла нажмите «Определить формат», затем откройте <strong>«Шаблон обработки» → «Настройка без кода»</strong>. Убедитесь, что выбран PDF. Для новой разметки оставьте «Без версии».</p>
+        <ol>
+          <li><strong>Общая таблица.</strong> В «Разметке страницы PDF» откройте страницу 2. Нажмите «Выделить таблицу» и обведите заголовки и строки операций, без шапки банка, подписей и номера страницы. Оранжевая рамка задаёт область для всех страниц, если для первой не указана своя.</li>
+          <li><strong>Столбцы.</strong> Нажмите «Добавить границы», щёлкните в промежутках между <code>Date</code>, <code>Amount</code> и <code>Purpose</code>. Для трёх столбцов нужны две синие линии. Их можно перетащить; лишнюю справа убирает кнопка «Убрать правую границу». Проверьте, что «Поиск таблицы» переключился на «По нарисованным границам».</li>
+          <li><strong>Первая страница.</strong> Вернитесь на страницу 1. В примере таблица ниже из-за шапки. Нажмите «Таблица 1-й страницы» и обведите её отдельно вместе с заголовками. Фиолетовая рамка заменяет общую только здесь. Вертикальные разделители общие для всех страниц.</li>
+          <li><strong>Реквизиты выписки.</strong> Выберите в списке «Реквизит» начальный остаток, нажмите «Отметить область реквизита» и обведите <code>10000.00</code>. Повторите для конечного остатка, оборотов, счёта, периода и валюты. Каждая зелёная рамка запоминает страницу и одно поле. Для валюты обведите только <code>RUB</code>, без <code>Currency:</code>. Для банка тоже выделите только значение.</li>
+          <li><strong>Назначение полей.</strong> Нажмите «Показать строки и столбцы». В «Назначить значения столбцов» проверьте: <code>Date</code> → «Дата операции», <code>Amount</code> → «Сумма», <code>Purpose</code> → «Назначение». Только для этого примера в поле «Сумма без знака и типа» выберите «Считать приходом»: списания здесь явно отмечены минусом.</li>
+          <li><strong>Контроль.</strong> Нажмите «Проверить на файле». Должно быть три операции, две на первой странице и одна на второй. Сверка: 10 000 + 15 000 − 3 150 = 21 850. Чтобы сохранить результат в истории, нажмите «Обработать файл». Для повторного применения дайте шаблону название и сохраните новую версию. Если изменили уже выбранную версию, сохраните и выберите новую перед обработкой.</li>
+        </ol>
+        <p><strong>Если в вашем PDF нет обычных заголовков,</strong> укажите уникальные «Названия столбцов разметки» слева направо через точку с запятой, по одному на столбец. Для переносов отметьте у даты «по этому столбцу начинается операция», у назначения — «текст переносится на следующие строки». Проверьте первую и последнюю операции по ссылкам в столбце «Источник».</p>
+        <h3>Когда включается OCR</h3>
+        <p>Программа проверяет каждую страницу отдельно. Если на странице есть изображение и нет текстовых символов, локальный Tesseract распознаёт слова и их координаты. Отдельную кнопку нажимать не нужно. Если поверх скана есть даже текстовая шапка, OCR для этой страницы не запустится. В таком случае лучше получить PDF с полноценным текстовым слоем.</p>
+        <p>В деморежиме откройте <code>synthetic_scan.pdf</code>. Ожидаются две операции: +1 234,50 и −75,25. Если столбцы не найдены, задайте рамку и разделители вручную. Режим «По линиям» для скана не подходит. Если текст не прочитан, проверьте качество и поворот скана, установку Tesseract и языков <code>rus</code> и <code>eng</code>.</p>
+        <div class="guide-callout"><strong>После распознавания</strong> сверьте с оригиналом даты, знаки, суммы и реквизиты. Перед выгрузкой в 1С нажмите «Принять результат». Ни OCR, ни подтверждение не добавят отсутствующие в источнике дату и номер платёжного документа.</div>
+      </section>
+      <section class="card guide-section" id="guide-review">
+        <h2>5. Проверка результата, навигация, статусы и ручные исправления</h2>
+        <h3>Как читать сверку выписки</h3>
+        <p>В «Операциях» сравните заявленные банком обороты с суммами по всем распознанным строкам, включая ручные исправления. Для конечного остатка к начальному прибавляется приход и вычитается расход. Отклонение показывает, насколько расчёт больше или меньше значения в исходнике. Фильтры и поиск на сверку не влияют.</p>
+        <p>Если итог отсутствует или данные нельзя сопоставить, программа объяснит причину. Прочерк не означает ноль. Совпадение итогов не подтверждает наличие реквизитов платёжных документов. Их проверка и готовность к 1С показаны отдельно. Нажмите номер операции или ссылку на источник, чтобы сверить строку или страницу PDF. В диагностике импорта сохраняются исходные замечания, даже если позже вы исправили поле.</p>
+        <h3>Поиск и итоги</h3>
+        <p>Поиск и фильтры действуют на все страницы открытой выписки. Кнопка «Даты и суммы» открывает границы периода и суммы без учёта знака. Границы включаются. Для сброса всего отбора нажмите «Сбросить». Приход, расход и разница рассчитываются отдельно для каждой валюты. Категории, диагностика, принятие и выгрузка относятся ко всему документу.</p>
+        <p>Для сверки откройте «Показать исходник» или ссылку в столбце «Источник». Нажмите номер операции, чтобы исправить именно эту запись, даже если список отфильтрован.</p>
+        <h3>Аналитика по одной или нескольким выпискам</h3>
+        <p>Нажмите «Аналитика» в открытой выписке или «Сравнить выписки» в истории. В «Выбрать выписки» отметьте до 20 заданий и нажмите «Построить отчёт». Поиск по имени файла не сбрасывает выбор. Если один файл обработан повторно, первым отметьте нужный вариант.</p>
+        <p>Отчёт учитывает выписки целиком, независимо от фильтров в таблице. Сравнивайте приход и расход внутри одной валюты. Разница — приход минус расход, а не остаток на счёте. При пересечении периодов проверьте, нет ли в разных файлах одних и тех же операций. Закройте отчёт кнопкой «Закрыть» или клавишей Esc.</p>
+        <h3>Навигация по таблицам и исходному документу</h3>
+        <ul>
+          <li>В <strong>Истории заданий</strong> и в таблице <strong>Операций</strong> работают кнопки <code>«</code>, <code>← Назад</code>, <code>Вперёд →</code>, <code>»</code> и выбор числа строк на странице (<code>По 10 / 25 / 50 / 100</code>).</li>
+          <li>Откройте «Поля» и нажмите ссылку в колонке <strong>«Источник»</strong> или в сообщении диагностики — правая панель <strong>«Исходный документ»</strong> сразу покажет точную строку CSV/1С или страницу PDF.</li>
+          <li>В самой панели <strong>«Исходный документ»</strong> также есть кнопки <code>← Назад</code> / <code>Вперёд →</code>, переход по номеру строки или страницы и кнопка <em>«Весь файл»</em> для текстовых выписок.</li>
+        </ul>
+        <h3>Статусы и основные коды диагностики</h3>
+        <table>
+          <thead><tr><th>Статус / код</th><th>Значение</th><th>Что делать</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge">ok</span> / Импорт завершён</td><td>Программа прочитала выписку. Для 1С могут потребоваться дополнительные реквизиты.</td><td>Проверьте готовность к выгрузке в 1С над фильтрами.</td></tr>
+            <tr><td><span class="badge review">partial</span> / Требует проверки</td><td>Есть ошибки в отдельных строках, расхождение итогов или неоднозначности</td><td>Откройте диагностику, сверьте строки с исходником, исправьте шаблон или внесите ручную правку.</td></tr>
+            <tr><td><span class="badge bad">error</span> / <span class="badge bad">ocr_required</span></td><td>Файл повреждён, пуст или не удалось прочитать скан</td><td>Проверьте файл. Для сканов проверьте установку Tesseract и языковых пакетов или загрузите PDF с текстовым слоем.</td></tr>
+            <tr><td><code>balance_ok</code>, <code>turnover_ok</code>, <code>running_balance_ok</code></td><td>Контрольные остатки и обороты сошлись математически</td><td>Суммы сходятся, но реквизиты документов нужно проверить отдельно.</td></tr>
+            <tr><td><code>balance_mismatch</code>, <code>turnover_mismatch</code></td><td>Сумма операций не совпадает с итогами в шапке/подвале выписки</td><td>Проверьте пропущенные строки, знаки сумм или границы таблицы PDF.</td></tr>
+            <tr><td><code>direction_assumed</code></td><td>Сумма была без знака и без столбца типа — направление подставлено по умолчанию</td><td>Убедитесь, что приход/расход указаны верно, и нажмите <em>«Принять результат»</em> перед выгрузкой в 1С.</td></tr>
+            <tr><td><code>possible_duplicate</code></td><td>Найдены две полностью одинаковые операции (строка сохранена, не удалена)</td><td>Сверьте с исходным документом, не является ли операция повторной.</td></tr>
+          </tbody>
+        </table>
+        <h3>Ручные исправления</h3>
+        <p>В блоке <strong>«Исправления и журнал изменений»</strong> выберите номер операции, поле, новое значение, укажите причину и автора. Исходное значение из выписки никогда не стирается — правка записывается в журнал исправлений. После любой правки статус проверки сбрасывается в <em>«Ожидает проверки»</em> до нажатия <strong>«Принять результат»</strong>.</p>
+      </section>
+      <section class="card guide-section" id="guide-rules">
+        <h2>6. Классификация операций и поиск по ИНН</h2>
+        <p>Раздел 4 позволяет автоматически распределять операции по статьям учёта:</p>
+        <ul>
+          <li>Правила проверяются строго <strong>сверху вниз</strong> — срабатывает первое совпавшее правило. Поднимайте более точные правила выше кнопкой <code>↑</code>.</li>
+          <li>Ключевые слова указываются через точку с запятой (<code>;</code>). Регистр букв и разница между <code>е</code> и <code>ё</code> не учитываются.</li>
+          <li>Можно ограничить правило направлением (<code>приход</code>, <code>расход</code>, <code>любое</code>) и выбрать конкретные поля поиска, включая <strong>ИНН плательщика</strong> и <strong>ИНН получателя</strong> (ведущие нули сохраняются).</li>
+          <li>Нажмите <em>«Проверить на открытом задании»</em>, чтобы увидеть распределение по исходным данным без ручных исправлений. Предпросмотр не сохраняет правила. Кнопка <em>«Сохранить новую версию правил»</em> применяет правила ко всем новым обработкам и к повторному запуску (<em>«Повторить обработку»</em>), не изменяя исторические задания.</li>
+        </ul>
+      </section>
+      <section class="card guide-section" id="guide-export-1c">
+        <h2>7. Выгрузка в JSON, CSV и строгий контроль для 1С (kl_to_1c.txt)</h2>
+        <p>Выгрузка в <code>JSON</code> и <code>CSV</code> доступна для любого открытого задания. Выгрузка <strong>«Выгрузить для 1С (kl_to_1c.txt)»</strong> формирует файл формата <code>1CClientBankExchange 1.03</code> в кодировке <code>Windows-1251</code> и перед выдачей проверяет строгие условия:</p>
+        <ul>
+          <li>Указан корректный 20-значный расчётный счёт владельца и рублёвая валюта (<code>RUB</code>).</li>
+          <li>У каждой операции заполнены дата операции, дата документа, номер документа, направление и точная сумма без долей копейки.</li>
+          <li>Контрольные остатки и обороты сходятся, а сохранённый исходный файл не изменён (проверка SHA-256).</li>
+          <li>Если есть ручные правки, данные OCR, предполагаемое направление или непроверенный частичный результат, после сверки нажмите <strong>«Принять результат»</strong>.</li>
+        </ul>
+        <h3>Почему выписка открылась, а файл для 1С недоступен?</h3>
+        <p>Импорт означает, что программа прочитала операции. У 1С есть дополнительные требования. При открытии выписки, после исправления и после подтверждения программа проверяет их заново. Смотрите блок над фильтрами:</p>
+        <ul>
+          <li><strong>Выгрузка в 1С недоступна.</strong> Программа укажет причину и что исправить. Нажмите номер операции, чтобы сверить её с источником. Для единичной ошибки выберите «Исправить» и внесите подтверждённое значение. После этого снова проверьте результат. Подтверждение само по себе не исправляет ошибки.</li>
+          <li><strong>Перед выгрузкой в 1С подтвердите результат.</strong> Реквизиты прошли проверку. Сверьте операции и нажмите «Принять результат».</li>
+          <li><strong>Предупреждение.</strong> Это пояснение к содержимому файла. Оно не запрещает выгрузку.</li>
+        </ul>
+        <div class="guide-callout warn"><strong>Дата операции не всегда совпадает с датой платёжного документа.</strong> Банк может провести платёж позже. Код авторизации карты не является номером платёжного документа. Если таких реквизитов нет во всей выписке, запросите у банка файл «1С:КлиентБанк» или другую выписку с ними. Если реквизиты есть, назначьте колонки «Дата документа» и «Номер документа» в шаблоне и заново обработайте файл. Для анализа и хранения можно скачать CSV или JSON.</div>
+      </section>
+      <section class="card guide-section" id="guide-storage">
+        <h2>8. Хранение данных, безопасность и частые вопросы</h2>
+        <ul>
+          <li><strong>Где хранятся данные?</strong> Приложение работает полностью локально на <code>127.0.0.1</code> и не отправляет файлы в интернет. Настольная версия хранит базу и исходники в <code>%LOCALAPPDATA%\BankStat\work</code> (демонстрационный режим — отдельно в <code>%LOCALAPPDATA%\BankStat\demo</code>); веб-режим из исходников — в <code>.bankstat-data/</code>.</li>
+          <li><strong>Как удалить документ?</strong> Откройте задание в разделе «Операции» и нажмите красную кнопку <em>«Удалить исходный документ и задания»</em>. После подтверждения файл, задания, результаты и исправления удаляются безвозвратно; в технический журнал <code>deletion_events</code> записываются только идентификаторы и время без персональных данных.</li>
+          <li><strong>Почему кнопка «Назад» или «Вперёд» неактивна?</strong> Если все записи помещаются на текущей странице (или вы уже на первой / последней странице), кнопка отключена. Уменьшите число записей на странице в списке <em>«По …»</em>, чтобы просматривать таблицу частями.</li>
+          <li><strong>Как вернуться из OpenAPI?</strong> В настольной версии нажмите «Вернуться в программу» или Esc. Справочник открывается поверх рабочей области, без потери данных. В веб-версии закройте вкладку справочника.</li>
+        </ul>
+      </section>
+    </div>
+    <footer><a href="#guide" data-open-tab="guide">Справка и руководство</a> · <a href="/docs" target="_blank" rel="noopener">OpenAPI</a> · Локальная обработка без передачи данных во внешнюю сеть.</footer>
+  </main>
+  <dialog id="analytics-panel" aria-labelledby="analytics-title">
+    <div class="analytics-toolbar">
+      <h2 id="analytics-title">Аналитика</h2>
+      <button type="button" id="analytics-pick" aria-controls="analytics-picker">Выбрать выписки</button>
+      <button type="button" id="analytics-close" title="Закрыть (Esc)" autofocus>Закрыть <kbd>Esc</kbd></button>
+    </div>
+    <div id="analytics-body">
+      <div id="analytics-picker" hidden>
+        <p class="hint">До 20 заданий из истории. Если файл обработан повторно, первым отметьте нужный вариант.</p>
+        <label>Поиск по имени файла<input type="search" id="analytics-search" autocomplete="off"></label>
+        <div id="analytics-jobs"></div>
+        <div class="inline-actions">
+          <button type="button" id="analytics-prev">← Назад</button>
+          <span id="analytics-page" class="hint" role="status"></span>
+          <button type="button" id="analytics-next">Вперёд →</button>
+        </div>
+        <div class="analytics-selection">
+          <span id="analytics-count" role="status"></span>
+          <button type="button" class="text-btn" id="analytics-clear">Снять выбор</button>
+          <button type="button" class="primary" id="analytics-apply">Построить отчёт</button>
+          <button type="button" id="analytics-cancel">Отмена</button>
+        </div>
+      </div>
+      <div id="analytics-status" role="status"></div>
+      <div id="analytics-report"></div>
+    </div>
+  </dialog>
+</body>
+</html>
